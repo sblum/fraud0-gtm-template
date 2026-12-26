@@ -2,5 +2,5 @@ homepage: "https://www.fraud0.com"
 documentation: "https://help.fraud0.com/1-onsite/a-implement-onsite/gettingstarted01/"
 versions:
   # Latest version
-  - sha: TODO
+  - sha: 8aaa3308ee8d545863a23f2ea7ee384791aa4d2e
     changeNotes: Initial release.
