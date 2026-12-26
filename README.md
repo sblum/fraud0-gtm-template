@@ -5,7 +5,7 @@
 Google Tag Manager (web) tag template for [fraud0](https://www.fraud0.com) — invalid traffic and bot detection. One template covers both parts of the fraud0 onsite setup:
 
 - **Page View (fraud0 Main Tag):** loads the fraud0 detection script and immediately fires the first-hit pixel on every page.
-- **Conversion Event:** reports conversions from your confirmation pages. fraud0 shows them in aggregate in the dashboard and reports; they help you evaluate campaigns better, independently of bot traffic, and, as a side effect, support false-positive detection.
+- **Conversion Event:** reports conversions from your confirmation pages. They appear in the fraud0 dashboard and reports, help you evaluate campaigns better, independently of bot traffic, and, as a side effect, support false-positive detection.
 
 *Deutsche Version siehe unten / German version below:* [→ Deutsch](#fraud0-tag-vorlage-für-google-tag-manager-deutsch)
 
@@ -157,7 +157,7 @@ Add the Main Tag exactly once and fire it on **every** page:
 
 ## Setup — Conversion Events
 
-Conversions are shown in the fraud0 dashboard and reports in aggregate — they are not broken down further (e.g. by type or ID). They help you evaluate your campaigns better, independently of bot traffic; as a side effect, they support fraud0's false-positive detection.
+Conversions appear in the fraud0 dashboard and reports. If fraud0 Analytics is enabled for your account, you can also break them down by conversion type and ID there. They help you evaluate your campaigns better, independently of bot traffic; as a side effect, they support fraud0's false-positive detection.
 
 Add one tag per conversion type, fired **only on confirmation pages** (post-checkout, post-form-submit, post-signup):
 
@@ -210,9 +210,9 @@ The template deliberately contains **no consent-mode APIs** (`isConsentGranted`,
 
 Without a Conversion ID, only the type is pushed, e.g. `fraud0.push(['lead'])`.
 
-The conversion interface transmits **only the type and the optional ID — there is no revenue or currency field.** fraud0 shows conversions in aggregate in the dashboard and reports; they are not broken down further by type or ID.
+The conversion interface transmits **only the type and the optional ID — there is no revenue or currency field.** If fraud0 Analytics is enabled for your account, both are available there as report dimensions — another reason to use a descriptive type and no personal data in the ID.
 
-**Prefer a descriptive type over Basic.** Basic (`[1]`) is sent as the type `generic` and handled by an older code path in fz.js with timing-dependent side effects (possible double counting; it can also interfere with a conversion queued directly after it). Do not combine Basic and typed conversion tags on the same page. Basic remains selectable for compatibility with existing setups.
+**Prefer a descriptive type over Basic.** Basic (`[1]`) is sent as the type `generic` and without an ID, so its conversions cannot be told apart later. Basic remains selectable for compatibility with existing setups.
 
 ## Template permissions
 
@@ -230,7 +230,7 @@ The template requests the minimum permissions needed:
 
 ## Content Security Policy
 
-If your site uses a strict Content Security Policy, allow-list the fraud0 host(s) in `script-src`, `img-src` and `connect-src`. A network status of `blocked: CSP` indicates a missing entry. The [fraud0 CSP FAQ](https://help.fraud0.com/1-onsite/g-onsite-faq/technical-queries/implementation06/) contains the complete recommended baseline policy (including further directives such as `frame-src 'self'`) — use it as the reference.
+If your site uses a strict Content Security Policy, allow-list the fraud0 host(s) in `script-src`, `img-src` and `connect-src`, and add `blob:` to `worker-src` (`worker-src 'self' blob:`): fz.js starts a Web Worker from a `blob:` URL. `*` does not cover `blob:`. Without this entry the tag still works, but the worker-based signals are missing. A network status of `blocked: CSP` indicates a missing entry. The [fraud0 CSP FAQ](https://help.fraud0.com/1-onsite/g-onsite-faq/technical-queries/implementation06/) contains the recommended baseline policy with further directives such as `frame-src 'self'`.
 
 | Host | Directives | When needed |
 |---|---|---|
@@ -249,7 +249,7 @@ In **GTM preview/debug mode** the template checks the page for the known integra
 | D4 | Page View fires for the first time but `window.F0Loaded` is already `true` | Unless a fraud0 Conversion Event tag already fired on the page: duplicate installation (body embed, legacy `bt.fraud0.com` snippet, consent-tool integration or second tag) — keep exactly one source. |
 | D5 | Page View fires a second time on the same page | Duplicate firing; the first-hit pixel is suppressed (sent at most once per page). Check the trigger — All Pages is enough, History Change is wrong. |
 | D6 | Conversion fires before the Main Tag has run | Note (no warning): the conversion is held in the `window.fraud0` queue and sent once fz.js loads. |
-| D7 | Conversion type is `basic` | Sent as `generic` via an older code path (possible double counting) — prefer a descriptive type. |
+| D7 | Conversion type is `basic` | Sent as `generic` without an ID; conversions cannot be told apart later — prefer a descriptive type. |
 | D8 | The resolved Customer ID is not a plausible UUID (length, hyphens, hex digits, version/variant) | With an invalid `cid`, fz.js cannot attribute events to your account — check the GTM variable. The tag still fires (log only). |
 | D9 | The resolved Customer ID is empty | Nothing is sent and the tag fails — check the field or the GTM variable. |
 | D10 | A custom conversion type from a GTM variable is empty, contains disallowed characters or is reserved (`1`, `generic`) | Nothing is queued and the tag fails — check the GTM variable. |
@@ -301,7 +301,7 @@ Deliberate boundaries of this template, each with the reason:
 - **Web containers only.** A setup via server-side GTM (sGTM) is not supported: fz.js always sends its data directly to `api.fraud0.com`, and no alternative endpoint is currently available.
 - **Tealium sites receive no data layer events** — fz.js delivers the verdict via `utag.link` and stops (see [What fraud0 writes back](#what-fraud0-writes-back-to-the-page)). This is fz.js behaviour, not template behaviour.
 - **Containers with a custom data layer name** need the bridge snippet from [What fraud0 writes back](#what-fraud0-writes-back-to-the-page) — the target name `window.dataLayer` is hard-wired in fz.js.
-- **Shopify Web Pixels (Customer Events) are not suitable for fraud0.** If GTM — and with it this template — runs inside a Shopify Web Pixel, the sandbox by default only starts after consent, sees no real user interaction and keeps the verdict away from the storefront's `dataLayer`. Embed the fraud0 Main Tag directly in the theme (`theme.liquid`, right after `<body>`) instead.<!-- TODO: add the link to the fraud0 Shopify documentation once it is live. -->
+- **Shopify Web Pixels (Customer Events) are not suitable for fraud0.** If GTM — and with it this template — runs inside a Shopify Web Pixel, the sandbox by default only starts after consent, sees no real user interaction and keeps the verdict away from the storefront's `dataLayer`. Embed the fraud0 Main Tag directly in the theme (`theme.liquid`, right after `<body>`) instead.
 - **No revenue/currency field.** The fraud0 conversion interface accepts only a type and an optional ID; the template cannot add fields that the data model does not have.
 - **`setCustomerUserId` is not covered by the template.** `window.fraud0.setCustomerUserId(…)` is a *function* that only exists after fz.js has initialised — it is **not** replayable through the queue, so a template tag would silently fail depending on load order. Use a Custom HTML tag with the ready callback instead (and pass a pseudonymous ID, not an e-mail address):
 
@@ -315,6 +315,7 @@ Deliberate boundaries of this template, each with the reason:
   </script>
   ```
 
+- **One Customer ID per page.** fz.js initialises only once per page and the first-hit pixel is sent only once. If two Page View tags with different Customer IDs fire on the same page, only the first one records data.
 - **`customer_user_id_only` cannot be set.** The template always loads `fz.js?cid=…`. If you need fraud0's mode without the `f0_uid` visitor cookie (`&customer_user_id_only=true`), use the direct embed instead.
 - **The legacy host `bt.fraud0.com` is not served by the template.** Existing customers whose embed still loads from `bt.fraud0.com` — or who use the fraud0 integration of their consent tool — should **not** run this template's Page View tag in parallel: fz.js initialises only once (`window.F0Loaded`), so the second copy is a wasted download and almost certainly a configuration error (the template warns in preview mode, D4).
 - **No "verdict relay" tag type** (writing a status cookie, pushing `f0_status_changed`): the template itself writes no cookies. The pattern is documented as an optional Custom HTML recipe under [timing](#when-the-verdict-arrives-timing).
@@ -357,7 +358,7 @@ Contributions: please open an issue or pull request in this repository. For a ne
 Google-Tag-Manager-Vorlage (Web) für [fraud0](https://www.fraud0.com) — Erkennung von Invalid Traffic und Bots. Eine Vorlage deckt beide Teile des fraud0-Onsite-Setups ab:
 
 - **Page View (fraud0 Main Tag):** lädt das fraud0-Erkennungsscript und feuert sofort den First-Hit-Pixel auf jeder Seite.
-- **Conversion Event:** meldet Conversions von Bestätigungsseiten. fraud0 stellt sie im Dashboard und in den Reportings gesamthaft dar; sie helfen, Kampagnen auch unabhängig vom Bot-Traffic besser zu bewerten, und unterstützen als Nebeneffekt die Erkennung von False Positives.
+- **Conversion Event:** meldet Conversions von Bestätigungsseiten. Sie erscheinen im fraud0-Dashboard und in den Reportings, helfen, Kampagnen auch unabhängig vom Bot-Traffic besser zu bewerten, und unterstützen als Nebeneffekt die Erkennung von False Positives.
 
 ## Inhalt
 
@@ -499,7 +500,7 @@ Den Main Tag genau einmal anlegen und auf **jeder** Seite feuern:
 
 ## Einrichtung — Conversion Events
 
-Conversions werden im fraud0-Dashboard und in den Reportings gesamthaft dargestellt — eine weitere Aufschlüsselung (z. B. nach Typ oder ID) gibt es nicht. Sie helfen, Kampagnen auch unabhängig vom Bot-Traffic besser zu bewerten; als Nebeneffekt unterstützen sie die Erkennung von False Positives.
+Conversions erscheinen im fraud0-Dashboard und in den Reportings. Ist fraud0 Analytics für euren Account aktiviert, lassen sie sich dort zusätzlich nach Conversion-Typ und -ID aufschlüsseln. Sie helfen, Kampagnen auch unabhängig vom Bot-Traffic besser zu bewerten; als Nebeneffekt unterstützen sie die Erkennung von False Positives.
 
 Pro Conversion-Typ einen Tag anlegen, der **nur auf Bestätigungsseiten** feuert (nach Checkout, Formular-Absenden, Registrierung):
 
@@ -552,9 +553,9 @@ Die Vorlage enthält bewusst **keine Consent-Mode-APIs** (`isConsentGranted`, `a
 
 Ohne Conversion ID wird nur der Typ gepusht, z. B. `fraud0.push(['lead'])`.
 
-Die Conversion-Schnittstelle überträgt **nur den Typ und die optionale ID — ein Umsatz- oder Währungsfeld existiert nicht.** fraud0 stellt Conversions im Dashboard und in den Reportings gesamthaft dar; nach Typ oder ID werden sie nicht weiter aufgeschlüsselt.
+Die Conversion-Schnittstelle überträgt **nur den Typ und die optionale ID — ein Umsatz- oder Währungsfeld existiert nicht.** Ist fraud0 Analytics für euren Account aktiviert, stehen beide dort als Dimensionen im Report bereit — ein Grund mehr für einen sprechenden Typ und gegen personenbezogene Daten in der ID.
 
-**Sprechenden Typ statt Basic bevorzugen.** Basic (`[1]`) wird als Typ `generic` gesendet und in fz.js über einen älteren Codepfad mit zeitabhängigen Nebenwirkungen verarbeitet (mögliche Doppelzählung; zudem kann eine direkt danach eingereihte Conversion beeinträchtigt werden). Basic und typisierte Conversion-Tags daher nicht auf derselben Seite kombinieren. Basic bleibt für bestehende Setups wählbar.
+**Sprechenden Typ statt Basic bevorzugen.** Basic (`[1]`) wird als Typ `generic` und ohne ID gesendet; die Conversions lassen sich später nicht unterscheiden. Basic bleibt für bestehende Setups wählbar.
 
 ## Berechtigungen der Vorlage
 
@@ -572,7 +573,7 @@ Die Vorlage fordert die minimal nötigen Berechtigungen an:
 
 ## Content Security Policy
 
-Bei strikter Content Security Policy die fraud0-Hosts in `script-src`, `img-src` und `connect-src` freigeben. Netzwerkstatus `blocked: CSP` deutet auf einen fehlenden Eintrag hin. Die [fraud0-CSP-FAQ](https://help.fraud0.com/1-onsite/g-onsite-faq/technical-queries/implementation06/) enthält die vollständige empfohlene Basis-Policy (inkl. weiterer Direktiven wie `frame-src 'self'`) — sie ist die maßgebliche Referenz.
+Bei strikter Content Security Policy die fraud0-Hosts in `script-src`, `img-src` und `connect-src` freigeben und `blob:` in `worker-src` ergänzen (`worker-src 'self' blob:`): fz.js startet einen Web Worker aus einer `blob:`-URL. `*` deckt `blob:` nicht ab. Ohne diesen Eintrag funktioniert der Tag weiterhin, aber die Worker-Signale fehlen. Netzwerkstatus `blocked: CSP` deutet auf einen fehlenden Eintrag hin. Die [fraud0-CSP-FAQ](https://help.fraud0.com/1-onsite/g-onsite-faq/technical-queries/implementation06/) enthält die empfohlene Basis-Policy mit weiteren Direktiven wie `frame-src 'self'`.
 
 | Host | Direktiven | Wann nötig |
 |---|---|---|
@@ -591,7 +592,7 @@ Im **GTM-Vorschau-/Debug-Modus** prüft die Vorlage die Seite auf die bekannten 
 | D4 | Page View feuert erstmals, aber `window.F0Loaded` ist bereits `true` | Sofern nicht bereits ein fraud0-Conversion-Event-Tag auf der Seite feuerte: Doppelinstallation (Body-Embed, Legacy-`bt.fraud0.com`-Snippet, Consent-Tool-Integration oder zweiter Tag) — nur eine Quelle behalten. |
 | D5 | Page View feuert ein zweites Mal auf derselben Seite | Doppelte Auslösung; der First-Hit-Pixel wird unterdrückt (höchstens einmal pro Seite). Trigger prüfen — All Pages genügt, History Change ist falsch. |
 | D6 | Conversion feuert, bevor der Main Tag lief | Hinweis (keine Warnung): die Conversion wird in der `window.fraud0`-Queue gehalten und gesendet, sobald fz.js lädt. |
-| D7 | Conversion-Typ ist `basic` | Wird als `generic` über einen älteren Codepfad gesendet (mögliche Doppelzählung) — sprechenden Typ bevorzugen. |
+| D7 | Conversion-Typ ist `basic` | Wird als `generic` ohne ID gesendet; Conversions später nicht unterscheidbar — sprechenden Typ bevorzugen. |
 | D8 | Die aufgelöste Customer ID ist keine plausible UUID (Länge, Bindestriche, Hex-Zeichen, Version/Variante) | Mit ungültiger `cid` kann fz.js Events nicht eurem Account zuordnen — GTM-Variable prüfen. Der Tag feuert trotzdem (nur Log). |
 | D9 | Die aufgelöste Customer ID ist leer | Es wird nichts gesendet, der Tag schlägt fehl — Feld oder GTM-Variable prüfen. |
 | D10 | Ein Custom Conversion Type aus einer GTM-Variable ist leer, enthält unzulässige Zeichen oder ist reserviert (`1`, `generic`) | Es wird nichts eingereiht, der Tag schlägt fehl — GTM-Variable prüfen. |
@@ -643,7 +644,7 @@ Bewusste Grenzen dieser Vorlage, jeweils mit Begründung:
 - **Nur Web-Container.** Ein Setup über Server-Side GTM (sGTM) wird nicht unterstützt: fz.js sendet seine Daten immer direkt an `api.fraud0.com`, ein alternativer Endpunkt steht derzeit nicht zur Verfügung.
 - **Tealium-Sites erhalten keine Data-Layer-Events** — fz.js liefert das Urteil über `utag.link` aus und endet (siehe [Was fraud0 zurückschreibt](#was-fraud0-auf-die-seite-zurückschreibt)). Das ist Verhalten von fz.js, nicht der Vorlage.
 - **Container mit eigenem Data-Layer-Namen** brauchen das Brückensnippet aus [Was fraud0 zurückschreibt](#was-fraud0-auf-die-seite-zurückschreibt) — der Zielname `window.dataLayer` ist in fz.js fest verdrahtet.
-- **Shopify-Web-Pixel (Kundenereignisse) eignen sich nicht für fraud0.** Läuft GTM — und damit diese Vorlage — in einem Shopify-Web-Pixel, startet die Sandbox standardmäßig erst nach Einwilligung, sieht keine echte Nutzerinteraktion und hält das Urteil vom `dataLayer` des Shops fern. Den fraud0 Main Tag stattdessen direkt im Theme einbinden (`theme.liquid`, direkt nach `<body>`).<!-- TODO: Link zur fraud0-Shopify-Doku ergänzen, sobald sie live ist. -->
+- **Shopify-Web-Pixel (Kundenereignisse) eignen sich nicht für fraud0.** Läuft GTM — und damit diese Vorlage — in einem Shopify-Web-Pixel, startet die Sandbox standardmäßig erst nach Einwilligung, sieht keine echte Nutzerinteraktion und hält das Urteil vom `dataLayer` des Shops fern. Den fraud0 Main Tag stattdessen direkt im Theme einbinden (`theme.liquid`, direkt nach `<body>`).
 - **Kein Umsatz-/Währungsfeld.** Die fraud0-Conversion-Schnittstelle nimmt nur Typ und optionale ID an; die Vorlage kann keine Felder ergänzen, die das Datenmodell nicht hat.
 - **`setCustomerUserId` wird von der Vorlage nicht abgedeckt.** `window.fraud0.setCustomerUserId(…)` ist eine *Funktion*, die erst nach der fz.js-Initialisierung existiert — sie ist **nicht** über die Queue nachspielbar; ein Vorlagen-Tag würde je nach Ladezeitpunkt still scheitern. Stattdessen ein Custom-HTML-Tag mit dem Ready-Callback verwenden (und eine pseudonyme ID übergeben, keine E-Mail-Adresse):
 
@@ -657,6 +658,7 @@ Bewusste Grenzen dieser Vorlage, jeweils mit Begründung:
   </script>
   ```
 
+- **Eine Customer ID pro Seite.** fz.js initialisiert nur einmal pro Seite, und der First-Hit-Pixel wird nur einmal gesendet. Feuern zwei Page-View-Tags mit verschiedenen Customer IDs auf derselben Seite, erfasst nur der erste Daten.
 - **`customer_user_id_only` lässt sich nicht setzen.** Die Vorlage lädt immer `fz.js?cid=…`. Wer den fraud0-Modus ohne das Besucher-Cookie `f0_uid` braucht (`&customer_user_id_only=true`), nutzt stattdessen den direkten Einbau.
 - **Der Legacy-Host `bt.fraud0.com` wird von der Vorlage nicht bedient.** Bestandskunden, deren Embed noch von `bt.fraud0.com` lädt — oder die die fraud0-Integration ihres Consent-Tools nutzen —, sollten den Page-View-Tag dieser Vorlage **nicht** parallel betreiben: fz.js initialisiert nur einmal (`window.F0Loaded`), die zweite Kopie ist ein unnötiger Download und mit hoher Wahrscheinlichkeit ein Konfigurationsfehler (die Vorlage warnt im Vorschaumodus, D4).
 - **Kein „Verdict Relay“-Tag-Typ** (Status-Cookie schreiben, `f0_status_changed` pushen): die Vorlage selbst schreibt keine Cookies. Das Muster ist als optionales Custom-HTML-Rezept unter [Timing](#wann-das-urteil-eintrifft-timing) dokumentiert.

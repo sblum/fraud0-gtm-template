@@ -23,7 +23,7 @@ ___INFO___
     "displayName": "fraud0",
     "thumbnail": "data:image/png;base64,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\u003d\u003d"
   },
-  "description": "Fires the fraud0 Main Tag (detection script + first-hit pixel) or reports a conversion event, depending on configuration. Detects bots and invalid traffic. Requires a fraud0 account.",
+  "description": "Detects bots and invalid traffic on your website with fraud0 and reports your conversions. Requires a fraud0 account. Documentation and support: https://help.fraud0.com",
   "containerContexts": [
     "WEB"
   ]
@@ -69,7 +69,7 @@ ___TEMPLATE_PARAMETERS___
       {
         "value": "conversion",
         "displayValue": "Conversion Event",
-        "help": "Reports a conversion to fraud0. Conversions are shown in aggregate in the fraud0 dashboard and reports and help you evaluate campaigns better, independently of bot traffic; as a side effect, they support false-positive detection. Fire it on confirmation pages only (post-checkout, post-signup, post-form-submit). Recommended tag firing priority: 800."
+        "help": "Reports a conversion to fraud0. Conversions appear in the fraud0 dashboard and reports and help you evaluate campaigns better, independently of bot traffic; as a side effect, they support false-positive detection. Fire it on confirmation pages only (post-checkout, post-signup, post-form-submit). Recommended tag firing priority: 800."
       }
     ]
   },
@@ -79,7 +79,7 @@ ___TEMPLATE_PARAMETERS___
     "displayName": "Conversion type",
     "simpleValueType": true,
     "defaultValue": "purchase",
-    "help": "Choose one of the predefined fraud0 conversion types or define a custom type. Only the type and an optional ID are transmitted (no revenue or currency). Prefer a descriptive type: 'Basic' is sent as 'generic' and handled by an older code path in the detection script (possible double counting; a conversion queued directly after it can be skipped), so do not combine it with typed conversion tags on the same page.",
+    "help": "Choose one of the predefined fraud0 conversion types or define a custom type. Only the type and an optional ID are transmitted (no revenue or currency). Prefer a descriptive type: 'Basic' is sent as 'generic' without an ID, so you cannot tell its conversions apart later.",
     "enablingConditions": [
       {
         "paramName": "tagType",
@@ -390,13 +390,12 @@ if (data.tagType === 'conversion') {
   const conversionId = (isBasic || isUnset(rawId)) ? '' : makeString(rawId);
 
   if (isBasic) {
-    // D7 — [1] is sent as "generic" and runs through an older fz.js code
-    // path with timing-dependent side effects.
-    diag('Conversion type "Basic" ([1]) is sent as "generic" and handled ' +
-        'by an older code path in the detection script (possible double ' +
-        'counting; do not combine it with typed conversion tags on the ' +
-        'same page). Prefer a descriptive conversion type. See README ' +
-        'section "Conversion types".');
+    // D7 — [1] is sent as "generic" and carries no ID, so these conversions
+    // cannot be told apart later.
+    diag('Conversion type "Basic" ([1]) is sent as "generic" without an ' +
+        'ID, so its conversions cannot be told apart later. Prefer a ' +
+        'descriptive conversion type. See README section "Conversion ' +
+        'types".');
   }
 
   // D6 — informational only: the queue holds the conversion until fz.js
